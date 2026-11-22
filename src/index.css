@@ -1,0 +1,131 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Nunito", "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fredoka", "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-caveat: "Caveat", cursive, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Sticker & Clay Shadows */
+.clay-card {
+  box-shadow: 0 10px 30px rgba(59, 53, 86, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.clay-card-sm {
+  box-shadow: 0 6px 18px rgba(59, 53, 86, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.clay-button {
+  box-shadow: 0 4px 14px rgba(111, 123, 247, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.clay-button:active {
+  transform: scale(0.97);
+}
+
+.sticker-badge {
+  border: 3px solid #ffffff;
+  box-shadow: 0 4px 12px rgba(59, 53, 86, 0.12);
+}
+
+.lined-paper {
+  background-image: repeating-linear-gradient(to bottom, transparent, transparent 31px, #f1edf7 31px, #f1edf7 32px);
+  line-height: 32px;
+}
+
+/* Inky Soft Idle Bounce */
+@keyframes inkyBounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-inky-idle {
+    animation: inkyBounce 3s ease-in-out infinite;
+  }
+}
+
+/* Authentic IBPS / TCS iON CBT Terminal Scrollbars */
+.cbt-scrollable-box::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+
+.cbt-scrollable-box::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+}
+
+.cbt-scrollable-box::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border: 2px solid #f1f5f9;
+  border-radius: 2px;
+}
+
+.cbt-scrollable-box::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
+.cbt-scrollable-box {
+  scrollbar-color: #94a3b8 #f1f5f9;
+  scrollbar-width: auto;
+}
+
+/* Neo-Brutalist Doodle Float Animations */
+@keyframes doodleFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(3deg);
+  }
+}
+
+@keyframes doodleFloatAlt {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(4px) rotate(-3deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-doodle-float {
+    animation: doodleFloat 3.5s ease-in-out infinite;
+  }
+  .animate-doodle-float-alt {
+    animation: doodleFloatAlt 4s ease-in-out infinite 0.6s;
+  }
+}
+
+/* Form Error Gentle Shake */
+@keyframes cardShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-card-shake {
+    animation: cardShake 0.2s ease-in-out;
+  }
+}
+
+/* Hide scrollbars cleanly across browsers while preserving scrollability */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+

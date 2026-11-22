@@ -1,0 +1,194 @@
+{
+  "entities": {
+    "users": {
+      "title": "Users",
+      "description": "User account profiles and authentication state",
+      "properties": {
+        "id": { "type": "string", "description": "Unique user ID" },
+        "username": { "type": "string", "description": "Username / enrollment ID" },
+        "name": { "type": "string", "description": "User display name" },
+        "role": { "type": "string", "description": "User role: admin or candidate" },
+        "isActive": { "type": "boolean", "description": "Account status" },
+        "passwordHash": { "type": "string", "description": "Account password" },
+        "aiCredits": { "type": "number", "description": "Bonus AI evaluation credits" },
+        "lastEvaluationTime": { "type": "string", "description": "ISO timestamp of last AI evaluation" },
+        "createdAt": { "type": "string", "description": "ISO timestamp of account creation" }
+      },
+      "required": ["id", "username", "role", "isActive"]
+    },
+    "attempts": {
+      "title": "Attempts",
+      "description": "Candidate descriptive exam attempts",
+      "properties": {
+        "id": { "type": "string", "description": "Attempt ID" },
+        "userId": { "type": "string", "description": "ID of candidate" },
+        "username": { "type": "string", "description": "Username of candidate" },
+        "promptId": { "type": "string", "description": "Question prompt ID" },
+        "answer": { "type": "string", "description": "Submitted descriptive answer" },
+        "wordCount": { "type": "number", "description": "Word count of answer" },
+        "timeSpentSeconds": { "type": "number", "description": "Time spent in seconds" },
+        "submittedAt": { "type": "string", "description": "ISO timestamp of submission" },
+        "evaluation": { "type": "object", "description": "AI Evaluation report object" },
+        "counted": { "type": "boolean", "description": "Whether attempt meets genuine effort thresholds and counts toward streaks" },
+        "integrityFlagged": { "type": "boolean", "description": "Whether attempt triggered typing authenticity integrity review" }
+      },
+      "required": ["id", "userId", "promptId", "answer"]
+    },
+    "user_activity": {
+      "title": "User Activity",
+      "description": "Per-user activity tracking for 5-day daily activity guard",
+      "properties": {
+        "userId": { "type": "string", "description": "User account ID" },
+        "lastGenuineAnswerDate": { "type": "string", "description": "Date of last genuine attempt in YYYY-MM-DD IST" },
+        "missedDays": { "type": "number", "description": "Number of consecutive missed days" },
+        "activityStatus": { "type": "string", "description": "Account writing status: ok or blocked" },
+        "blockedAt": { "type": "string", "description": "ISO timestamp when account was writing blocked" },
+        "blockCount": { "type": "number", "description": "Total times account has been blocked" },
+        "unblockedAt": { "type": "string", "description": "ISO timestamp when account was last unblocked" },
+        "integrityWarnings": { "type": "number", "description": "Total typing integrity warnings issued" },
+        "integrityWarningUnacknowledged": { "type": "boolean", "description": "Whether user must acknowledge warning" },
+        "pausedUntil": { "type": "string", "description": "Date string or timestamp until which guard is paused" },
+        "adminNote": { "type": "string", "description": "Internal administrator note" }
+      },
+      "required": ["userId", "activityStatus", "missedDays"]
+    },
+    "integrity_flags": {
+      "title": "Integrity Flags",
+      "description": "Typing authenticity flags triggered by client telemetry",
+      "properties": {
+        "id": { "type": "string", "description": "Flag ID" },
+        "attemptId": { "type": "string", "description": "Associated attempt ID" },
+        "userId": { "type": "string", "description": "Candidate user ID" },
+        "studentName": { "type": "string", "description": "Candidate display name" },
+        "username": { "type": "string", "description": "Candidate username" },
+        "reasons": { "type": "array", "description": "Triggered integrity check reason codes" },
+        "status": { "type": "string", "description": "Flag status: active, dismissed, marked_genuine" },
+        "createdAt": { "type": "string", "description": "ISO timestamp of flag creation" }
+      },
+      "required": ["id", "attemptId", "userId", "reasons", "status"]
+    },
+    "unblock_appeals": {
+      "title": "Unblock Appeals",
+      "description": "Candidate appeals to restore writing permissions after 5-day inactivity block",
+      "properties": {
+        "id": { "type": "string", "description": "Appeal ID" },
+        "userId": { "type": "string", "description": "Candidate user ID" },
+        "username": { "type": "string", "description": "Candidate username" },
+        "submittedAt": { "type": "string", "description": "ISO timestamp of appeal submission" },
+        "status": { "type": "string", "description": "Appeal status: pending, approved, rejected" },
+        "answers": { "type": "array", "description": "Candidate written responses" },
+        "decisionNote": { "type": "string", "description": "Administrator note regarding decision" }
+      },
+      "required": ["id", "userId", "submittedAt", "status", "answers"]
+    },
+    "activity_events": {
+      "title": "Activity Events",
+      "description": "Audit log of activity guard transitions and decisions",
+      "properties": {
+        "id": { "type": "string", "description": "Event ID" },
+        "userId": { "type": "string", "description": "Candidate user ID" },
+        "eventType": { "type": "string", "description": "Event type: block, unblock, appeal_submitted, warning, paused" },
+        "createdAt": { "type": "string", "description": "ISO timestamp of event" },
+        "details": { "type": "object", "description": "Event metadata" }
+      },
+      "required": ["id", "userId", "eventType", "createdAt"]
+    },
+    "appeal_questions": {
+      "title": "Appeal Questions",
+      "description": "Configurable questions presented to candidates during unblock appeals",
+      "properties": {
+        "id": { "type": "string", "description": "Question ID" },
+        "question": { "type": "string", "description": "Question prompt text" },
+        "order": { "type": "number", "description": "Display order" },
+        "active": { "boolean": "boolean", "description": "Whether question is active" }
+      },
+      "required": ["id", "question", "order", "active"]
+    },
+    "test_courses": {
+      "title": "Test Courses",
+      "description": "Courses grouping chapters and tests in the Test Series",
+      "properties": {
+        "id": { "type": "string", "description": "Course ID" },
+        "title": { "type": "string", "description": "Course title" },
+        "description": { "type": "string", "description": "Course description (max 300 chars)" },
+        "coverImage": { "type": "string", "description": "Cover image URL" },
+        "subjectTag": { "type": "string", "description": "Subject tag: ESI, FM, English, General" },
+        "order": { "type": "number", "description": "Display order" },
+        "status": { "type": "string", "description": "Publication status: draft, published, archived" },
+        "createdAt": { "type": "string", "description": "Creation timestamp" },
+        "updatedAt": { "type": "string", "description": "Last update timestamp" }
+      },
+      "required": ["id", "title", "subjectTag", "status"]
+    },
+    "test_chapters": {
+      "title": "Test Chapters",
+      "description": "Chapters / topics within a course",
+      "properties": {
+        "id": { "type": "string", "description": "Chapter ID" },
+        "courseId": { "type": "string", "description": "Parent course ID" },
+        "title": { "type": "string", "description": "Chapter title" },
+        "description": { "type": "string", "description": "Optional chapter description" },
+        "order": { "type": "number", "description": "Display order" },
+        "status": { "type": "string", "description": "Publication status" },
+        "createdAt": { "type": "string", "description": "Creation timestamp" }
+      },
+      "required": ["id", "courseId", "title", "status"]
+    },
+    "test_items": {
+      "title": "Test Items",
+      "description": "Tests belonging to a chapter (Descriptive or MCQ)",
+      "properties": {
+        "id": { "type": "string", "description": "Test ID" },
+        "courseId": { "type": "string", "description": "Parent course ID" },
+        "chapterId": { "type": "string", "description": "Parent chapter ID" },
+        "type": { "type": "string", "description": "Test type: descriptive or mcq" },
+        "title": { "type": "string", "description": "Test title" },
+        "instructions": { "type": "string", "description": "Test instructions" },
+        "durationMinutes": { "type": "number", "description": "Duration in minutes" },
+        "totalMarks": { "type": "number", "description": "Total marks" },
+        "negativeMarking": { "type": "number", "description": "Negative marks per wrong MCQ" },
+        "attemptsAllowed": { "type": "number", "description": "Allowed attempts" },
+        "scheduleMode": { "type": "string", "description": "Schedule mode: always or scheduled" },
+        "opensAt": { "type": "string", "description": "Opens at UTC ISO timestamp" },
+        "closesAt": { "type": "string", "description": "Closes at UTC ISO timestamp" },
+        "revealAnswers": { "type": "string", "description": "Reveal mode: after_submit or after_close" },
+        "status": { "type": "string", "description": "Publication status" }
+      },
+      "required": ["id", "courseId", "chapterId", "type", "title", "durationMinutes", "totalMarks", "status"]
+    },
+    "test_questions": {
+      "title": "Test Questions",
+      "description": "Questions configured for tests (MCQ or Descriptive)",
+      "properties": {
+        "id": { "type": "string", "description": "Question ID" },
+        "testId": { "type": "string", "description": "Parent test ID" },
+        "order": { "type": "number", "description": "Question order" },
+        "type": { "type": "string", "description": "Question type: descriptive or mcq" },
+        "questionText": { "type": "string", "description": "MCQ Question prompt" },
+        "options": { "type": "array", "description": "MCQ Options array" },
+        "correctOption": { "type": "string", "description": "Correct option ID" },
+        "explanation": { "type": "string", "description": "MCQ solution explanation" },
+        "prompt": { "type": "string", "description": "Descriptive question prompt" },
+        "marks": { "type": "number", "description": "Marks for question" }
+      },
+      "required": ["id", "testId", "order", "type"]
+    },
+    "mcq_attempts": {
+      "title": "MCQ Attempts",
+      "description": "Candidate MCQ test attempt logs and scorecards",
+      "properties": {
+        "id": { "type": "string", "description": "Attempt ID" },
+        "userId": { "type": "string", "description": "Candidate user ID" },
+        "testId": { "type": "string", "description": "Test ID" },
+        "courseId": { "type": "string", "description": "Course ID" },
+        "chapterId": { "type": "string", "description": "Chapter ID" },
+        "startedAt": { "type": "string", "description": "Server started timestamp" },
+        "submittedAt": { "type": "string", "description": "Submission timestamp" },
+        "answers": { "type": "object", "description": "Candidate selected options map" },
+        "score": { "type": "number", "description": "Computed final score" },
+        "status": { "type": "string", "description": "Status: in_progress, submitted, auto_submitted" }
+      },
+      "required": ["id", "userId", "testId", "startedAt", "status"]
+    }
+  }
+}

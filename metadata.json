@@ -1,0 +1,8 @@
+{
+  "name": "Remix RBI Grade B Answer Writing Simulator",
+  "description": "An answer-writing practice portal that replicates the professional exam environment for RBI Grade B Phase II.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
