@@ -29,6 +29,9 @@ import {
 import { Announcement, RoadmapItem, SystemUpdate } from '../types';
 import BrandLogo from './BrandLogo';
 import LegalPoliciesModal from './LegalPoliciesModal';
+import PlatformFeaturesSection from './PlatformFeaturesSection';
+
+const PORTAL_BTN_LABEL = 'Enter Portal';
 
 interface HomeViewProps {
   onNavigate: (view: string) => void;
@@ -36,9 +39,10 @@ interface HomeViewProps {
   roadmap: RoadmapItem[];
   updates: SystemUpdate[];
   isLoggedIn: boolean;
+  accessMode?: 'open' | 'login';
 }
 
-export default function HomeView({ onNavigate, announcements, roadmap, updates, isLoggedIn }: HomeViewProps) {
+export default function HomeView({ onNavigate, announcements, roadmap, updates, isLoggedIn, accessMode = 'open' }: HomeViewProps) {
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null);
   const [activeInfoTab, setActiveInfoTab] = useState<'announcements' | 'roadmap' | 'updates'>('announcements');
   
@@ -173,7 +177,7 @@ export default function HomeView({ onNavigate, announcements, roadmap, updates, 
                 id="header-sign-in-btn"
                 className="bg-[#C9B8FF] hover:bg-[#b8a3ff] text-[#111111] font-black px-4 sm:px-5 py-2.5 rounded-full border-[3px] border-[#111111] shadow-[4px_4px_0px_#111111] text-xs sm:text-sm transition-all duration-150 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_#111111] active:translate-x-[4px] active:translate-y-[4px] active:shadow-none flex items-center gap-2 cursor-pointer min-h-[48px]"
               >
-                <span>Sign In / Enter Portal</span>
+                <span>{accessMode === 'login' ? 'Sign In / Enter Portal' : PORTAL_BTN_LABEL}</span>
                 <ArrowRight className="w-4 h-4 text-[#111111]" />
               </button>
             )}
@@ -247,6 +251,26 @@ export default function HomeView({ onNavigate, announcements, roadmap, updates, 
               <BookOpen className="w-5 h-5 text-[#111111]" />
               <span>Explore Question Bank</span>
             </button>
+          </div>
+
+          <div className="mb-8 -mt-6 flex justify-center">
+            <a
+              href="#platform-features"
+              onClick={(e) => {
+                const target = document.getElementById('platform-features');
+                if (target) {
+                  e.preventDefault();
+                  const reduce =
+                    typeof window !== 'undefined' &&
+                    typeof window.matchMedia === 'function' &&
+                    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                  target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+                }
+              }}
+              className="inline-flex items-center justify-center min-h-[44px] px-3 text-xs sm:text-sm font-extrabold text-[#111111] underline decoration-2 underline-offset-4 hover:text-[#4C9AFF] focus-visible:outline focus-visible:outline-3 focus-visible:outline-[#4C9AFF] rounded-lg transition-colors"
+            >
+              See everything this platform offers ↓
+            </a>
           </div>
 
           {/* 4 Rotated Sticker Tags in Pastel Colors */}
@@ -515,6 +539,11 @@ export default function HomeView({ onNavigate, announcements, roadmap, updates, 
 
         </section>
 
+        <PlatformFeaturesSection
+          onStartPractice={() => onNavigate(isLoggedIn ? 'dashboard' : 'login')}
+          onSignInPortal={() => onNavigate(isLoggedIn ? 'dashboard' : 'login')}
+        />
+
         {/* 6. ANNOUNCEMENTS / ROADMAP / UPDATES TABBED PANEL */}
         <section className="py-12 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
           
@@ -757,6 +786,13 @@ export default function HomeView({ onNavigate, announcements, roadmap, updates, 
               className="underline decoration-2 hover:text-[#4C9AFF] cursor-pointer"
             >
               Support & Inquiries
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('admin-login')}
+              className="underline decoration-2 text-slate-600 hover:text-[#111111] cursor-pointer"
+            >
+              Admin / old account sign in
             </button>
           </div>
         </div>

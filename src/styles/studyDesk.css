@@ -1,0 +1,702 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Study Desk Theme ("sd-theme") — Presentation-Only Stylesheet
+ * Scoped strictly under .sd-theme so setting USE_STUDY_DESK_UI = false
+ * restores the original interface immediately.
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+/* Hide Study-Desk-only presentational wrappers when USE_STUDY_DESK_UI is false */
+.sd-only {
+  display: none;
+}
+
+.sd-theme .sd-only {
+  display: block;
+}
+
+.sd-theme .sd-only-flex {
+  display: flex;
+}
+
+.sd-only-flex {
+  display: none;
+}
+
+.sd-theme .sd-only-inline {
+  display: inline;
+}
+
+.sd-only-inline {
+  display: none;
+}
+
+.sd-theme .sd-hide-when-active {
+  display: none !important;
+}
+
+/* ============================================================================
+   1. DESIGN TOKENS & PAGE CANVAS (PAPER #FBF8F1)
+   ============================================================================ */
+#dashboard-container.sd-theme {
+  --sd-paper: #FBF8F1;
+  --sd-card: #FFFFFF;
+  --sd-ink: #26324B;
+  --sd-muted: #5E6675;
+  --sd-border: #E7E1D3;
+  --sd-border-strong: #D6CEBC;
+  --sd-highlighter: #FFE66D;
+  --sd-highlighter-soft: #FFF9D6;
+  --sd-primary: #4F5BD5;
+  --sd-primary-hover: #3F4AC0;
+  --sd-primary-soft: #EEF0FF;
+  --sd-margin-pink: rgba(244, 114, 182, 0.35);
+
+  /* Subject colors */
+  --sd-esi: #5B6CFF;
+  --sd-esi-bg: #EEF0FF;
+  --sd-esi-text: #2F3EBF;
+
+  --sd-fm: #14A38B;
+  --sd-fm-bg: #E6F7F4;
+  --sd-fm-text: #0C6B5B;
+
+  --sd-english: #F59E0B;
+  --sd-english-bg: #FEF5E6;
+  --sd-english-text: #945600;
+
+  --sd-essay: #8B5CF6;
+  --sd-essay-bg: #F3EEFF;
+  --sd-essay-text: #592EC2;
+
+  --sd-general: #64748B;
+  --sd-general-bg: #F1F5F9;
+  --sd-general-text: #334155;
+
+  --sd-success: #22A06B;
+  --sd-success-bg: #E6F6EF;
+  --sd-warning: #F59E0B;
+
+  --sd-font-sans: "Plus Jakarta Sans", "Nunito", "Outfit", system-ui, -apple-system, sans-serif;
+  --sd-font-serif: "Lora", Georgia, Cambria, "Times New Roman", serif;
+  --sd-font-hand: "Caveat", cursive, sans-serif;
+  --sd-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  background-color: var(--sd-paper) !important;
+  /* Very faint ruled-paper texture on the page background only */
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 27px,
+    rgba(214, 206, 188, 0.28) 27px,
+    rgba(214, 206, 188, 0.28) 28px
+  ) !important;
+  color: var(--sd-ink) !important;
+  font-family: var(--sd-font-sans) !important;
+}
+
+/* Suppress floating background blobs & doodles for a calm study desk */
+#dashboard-container.sd-theme > .pointer-events-none.blur-3xl {
+  display: none !important;
+}
+
+/* ============================================================================
+   2. TYPOGRAPHY & LABEL NORMALIZATION (NO TINY ALL-CAPS MONOSPACE LABELS)
+   ============================================================================ */
+#dashboard-container.sd-theme h1,
+#dashboard-container.sd-theme h2,
+#dashboard-container.sd-theme h3,
+#dashboard-container.sd-theme h4,
+#dashboard-container.sd-theme h5 {
+  color: var(--sd-ink);
+  font-family: var(--sd-font-sans);
+  letter-spacing: -0.01em;
+}
+
+/* Convert tiny uppercase monospace section labels into readable sentence-case >= 13px */
+#dashboard-container.sd-theme .sd-section-kicker,
+#dashboard-container.sd-theme .uppercase.tracking-wider.font-mono {
+  font-family: var(--sd-font-sans) !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-size: 0.8125rem !important; /* 13px */
+  font-weight: 600 !important;
+  color: var(--sd-muted) !important;
+}
+
+/* ============================================================================
+   3. SLIM HEADER BAR (SINGLE "Descripto Pro" BRAND LINE)
+   ============================================================================ */
+#dashboard-container.sd-theme > header {
+  background: rgba(251, 248, 241, 0.94) !important;
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--sd-border) !important;
+  box-shadow: 0 1px 3px rgba(38, 50, 75, 0.04) !important;
+}
+
+/* Hide duplicated brand text inside BrandLogo so "Descripto Pro" appears only once */
+#dashboard-container.sd-theme .sd-header-brand .select-none > div:nth-child(2) {
+  display: none !important;
+}
+
+#dashboard-container.sd-theme .sd-header-title {
+  font-family: var(--sd-font-sans) !important;
+  font-weight: 800 !important;
+  color: var(--sd-ink) !important;
+  font-size: 1rem !important;
+  letter-spacing: -0.015em;
+}
+
+#dashboard-container.sd-theme .sd-header-subtitle {
+  font-family: var(--sd-font-sans) !important;
+  color: var(--sd-muted) !important;
+  font-size: 0.72rem !important;
+}
+
+#dashboard-container.sd-theme .sd-today-done-chip {
+  background: var(--sd-success-bg) !important;
+  color: #166544 !important;
+  border: 1px solid rgba(34, 160, 107, 0.3) !important;
+  transform: none !important;
+  box-shadow: none !important;
+  font-weight: 700 !important;
+}
+
+#dashboard-container.sd-theme .sd-avatar-btn {
+  background: var(--sd-card) !important;
+  border: 1px solid var(--sd-border) !important;
+  color: var(--sd-ink) !important;
+  min-height: 44px;
+  padding: 4px 10px 4px 6px !important;
+}
+
+#dashboard-container.sd-theme .sd-avatar-circle {
+  background: var(--sd-primary) !important;
+  border: 2px solid #FFFFFF !important;
+  box-shadow: none !important;
+}
+
+/* ============================================================================
+   4. STICKY PILL TAB STRIP (VISIBLE ON MOBILE & DESKTOP)
+   ============================================================================ */
+#dashboard-container.sd-theme .sd-tabs-outer {
+  display: block !important;
+  position: sticky;
+  top: 57px;
+  z-index: 30;
+  padding-top: 8px !important;
+  padding-bottom: 4px !important;
+  background: linear-gradient(to bottom, rgba(251, 248, 241, 0.96) 75%, rgba(251, 248, 241, 0));
+}
+
+#dashboard-container.sd-theme .sd-tabs-nav {
+  background: var(--sd-card) !important;
+  border: 1px solid var(--sd-border) !important;
+  border-radius: 16px !important;
+  padding: 5px !important;
+  box-shadow: 0 2px 8px rgba(38, 50, 75, 0.04) !important;
+  gap: 4px !important;
+}
+
+#dashboard-container.sd-theme .sd-tabs-nav > button {
+  min-height: 44px;
+  border-radius: 12px !important;
+  font-family: var(--sd-font-sans) !important;
+  font-size: 0.8125rem !important;
+  font-weight: 600 !important;
+  padding: 8px 14px !important;
+  transition: background-color 160ms ease, color 160ms ease, transform 120ms ease !important;
+}
+
+#dashboard-container.sd-theme .sd-tabs-nav > button.bg-\[\#6F7BF7\] {
+  background-color: var(--sd-primary) !important;
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 6px rgba(79, 91, 213, 0.25) !important;
+}
+
+#dashboard-container.sd-theme .sd-tabs-nav > button:not(.bg-\[\#6F7BF7\]) {
+  color: var(--sd-ink) !important;
+}
+
+#dashboard-container.sd-theme .sd-tabs-nav > button:not(.bg-\[\#6F7BF7\]):hover {
+  background-color: var(--sd-paper) !important;
+}
+
+/* ============================================================================
+   5. COMPACT TODAY STRIP (CUTS HERO HEIGHT IN HALF)
+   ============================================================================ */
+#dashboard-container.sd-theme .sd-today-card {
+  background: var(--sd-card) !important;
+  border: 1px solid var(--sd-border) !important;
+  border-radius: 18px !important;
+  padding: 14px 18px !important;
+  box-shadow: 0 2px 10px rgba(38, 50, 75, 0.04) !important;
+}
+
+#dashboard-container.sd-theme .sd-today-layout {
+  gap: 14px !important;
+}
+
+/* Smaller, calm Inky mascot in the Today strip */
+#dashboard-container.sd-theme .sd-today-inky-wrap {
+  transform: scale(0.76);
+  transform-origin: top left;
+  margin-right: -14px;
+  margin-bottom: -16px;
+}
+
+#dashboard-container.sd-theme .sd-greeting-hand {
+  font-family: var(--sd-font-hand) !important;
+  font-size: 1.35rem !important;
+  color: var(--sd-primary) !important;
+  line-height: 1.15 !important;
+}
+
+#dashboard-container.sd-theme .sd-today-heading {
+  font-size: 1.125rem !important;
+  font-weight: 800 !important;
+  color: var(--sd-ink) !important;
+  margin-top: 2px !important;
+}
+
+#dashboard-container.sd-theme .sd-today-subtext {
+  font-size: 0.8125rem !important;
+  color: var(--sd-muted) !important;
+  margin-top: 2px !important;
+}
+
+#dashboard-container.sd-theme .sd-today-actions {
+  margin-top: 10px !important;
+  gap: 8px !important;
+}
+
+#dashboard-container.sd-theme .sd-today-actions > button {
+  min-height: 44px;
+  border-radius: 12px !important;
+  font-size: 0.8125rem !important;
+}
+
+#dashboard-container.sd-theme .sd-today-stats-row {
+  border-color: var(--sd-border) !important;
+  padding-top: 10px !important;
+  gap: 10px !important;
+}
+
+@media (min-width: 1024px) {
+  #dashboard-container.sd-theme .sd-today-stats-row {
+    padding-top: 0 !important;
+    padding-left: 18px !important;
+  }
+}
+
+/* Compact pill stat boxes instead of tall 72px sticker circles */
+#dashboard-container.sd-theme .sd-stat-bubble {
+  width: auto !important;
+  height: auto !important;
+  min-width: 78px;
+  min-height: 48px;
+  padding: 6px 12px !important;
+  border-radius: 14px !important;
+  border: 1px solid var(--sd-border) !important;
+  background: var(--sd-paper) !important;
+  color: var(--sd-ink) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+#dashboard-container.sd-theme .sd-stat-bubble.sd-stat-done {
+  background: var(--sd-success-bg) !important;
+  border-color: rgba(34, 160, 107, 0.35) !important;
+  color: #166544 !important;
+}
+
+/* ============================================================================
+   6. PRACTICE CARD AS A NOTEBOOK
+   ============================================================================ */
+#dashboard-container.sd-theme .sd-mode-segmented {
+  background: #F3EFE4 !important;
+  border: 1px solid var(--sd-border) !important;
+  border-radius: 16px !important;
+  padding: 4px !important;
+  box-shadow: inset 0 1px 2px rgba(38, 50, 75, 0.04) !important;
+}
+
+#dashboard-container.sd-theme .sd-mode-segmented > button {
+  min-height: 44px;
+  border-radius: 12px !important;
+  font-family: var(--sd-font-sans) !important;
+  font-weight: 700 !important;
+  transition: all 180ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+#dashboard-container.sd-theme .sd-mode-segmented > button.bg-\[\#6F7BF7\] {
+  background: var(--sd-card) !important;
+  color: var(--sd-primary) !important;
+  box-shadow: 0 2px 6px rgba(38, 50, 75, 0.08) !important;
+}
+
+#dashboard-container.sd-theme .sd-mode-segmented > button.bg-\[\#FFF1B8\] {
+  background: var(--sd-card) !important;
+  color: var(--sd-ink) !important;
+  box-shadow: 0 2px 6px rgba(38, 50, 75, 0.08) !important;
+}
+
+#dashboard-container.sd-theme .sd-notebook-card {
+  background: var(--sd-card) !important;
+  border: 1px solid var(--sd-border) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 4px 16px rgba(38, 50, 75, 0.05) !important;
+  position: relative;
+}
+
+/* 3-Step Progress Header inside the Practice Notebook */
+.sd-theme .sd-stepper-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  background: var(--sd-paper);
+  border: 1px solid var(--sd-border);
+  border-radius: 14px;
+  margin-bottom: 8px;
+}
+
+.sd-theme .sd-step-node {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--sd-muted);
+  white-space: nowrap;
+}
+
+.sd-theme .sd-step-node.is-done,
+.sd-theme .sd-step-node.is-active {
+  color: var(--sd-ink);
+}
+
+.sd-theme .sd-step-circle {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-family: var(--sd-font-mono);
+  font-weight: 700;
+  background: #FFFFFF;
+  border: 1.5px solid var(--sd-border-strong);
+  color: var(--sd-muted);
+  flex-shrink: 0;
+}
+
+.sd-theme .sd-step-node.is-active .sd-step-circle {
+  border-color: var(--sd-primary);
+  background: var(--sd-primary-soft);
+  color: var(--sd-primary);
+}
+
+.sd-theme .sd-step-node.is-done .sd-step-circle {
+  border-color: var(--sd-success);
+  background: var(--sd-success);
+  color: #FFFFFF;
+}
+
+.sd-theme .sd-step-line {
+  flex: 1;
+  height: 2px;
+  background: var(--sd-border);
+  min-width: 12px;
+}
+
+.sd-theme .sd-step-line.is-done {
+  background: var(--sd-success);
+}
+
+/* ============================================================================
+   7. QUESTION PICKER (NOTEBOOK TABS, SERIF QUESTIONS, BOOKMARK EDGES)
+   ============================================================================ */
+#dashboard-container.sd-theme .pqb-browser-panel {
+  background: var(--sd-paper) !important;
+  border: 1px solid var(--sd-border) !important;
+  border-radius: 18px !important;
+  padding: 14px !important;
+}
+
+/* Subject-colored notebook tab chips */
+#dashboard-container.sd-theme .pqb-tag-chip {
+  min-height: 44px;
+  border-radius: 12px !important;
+  font-family: var(--sd-font-sans) !important;
+  font-size: 0.8125rem !important;
+  font-weight: 700 !important;
+  border: 1px solid var(--sd-border) !important;
+  background: #FFFFFF !important;
+  color: var(--sd-ink) !important;
+  position: relative;
+  overflow: hidden;
+}
+
+#dashboard-container.sd-theme .pqb-tag-chip[data-tag="ESI"] {
+  border-bottom: 3px solid var(--sd-esi) !important;
+}
+#dashboard-container.sd-theme .pqb-tag-chip[data-tag="FM"] {
+  border-bottom: 3px solid var(--sd-fm) !important;
+}
+#dashboard-container.sd-theme .pqb-tag-chip[data-tag="English"] {
+  border-bottom: 3px solid var(--sd-english) !important;
+}
+#dashboard-container.sd-theme .pqb-tag-chip[data-tag="Essay"] {
+  border-bottom: 3px solid var(--sd-essay) !important;
+}
+#dashboard-container.sd-theme .pqb-tag-chip[data-tag="General"] {
+  border-bottom: 3px solid var(--sd-general) !important;
+}
+
+#dashboard-container.sd-theme .pqb-tag-chip[aria-selected="true"] {
+  background: var(--sd-primary) !important;
+  color: #FFFFFF !important;
+  border-color: var(--sd-primary) !important;
+}
+
+#dashboard-container.sd-theme .pqb-tag-chip[data-tag="ESI"][aria-selected="true"] {
+  background: var(--sd-esi) !important;
+  border-color: var(--sd-esi) !important;
+}
+#dashboard-container.sd-theme .pqb-tag-chip[data-tag="FM"][aria-selected="true"] {
+  background: var(--sd-fm) !important;
+  border-color: var(--sd-fm) !important;
+}
+#dashboard-container.sd-theme .pqb-tag-chip[data-tag="English"][aria-selected="true"] {
+  background: var(--sd-english) !important;
+  border-color: var(--sd-english) !important;
+  color: #1F2937 !important;
+}
+#dashboard-container.sd-theme .pqb-tag-chip[data-tag="Essay"][aria-selected="true"] {
+  background: var(--sd-essay) !important;
+  border-color: var(--sd-essay) !important;
+}
+#dashboard-container.sd-theme .pqb-tag-chip[data-tag="General"][aria-selected="true"] {
+  background: var(--sd-general) !important;
+  border-color: var(--sd-general) !important;
+}
+
+/* Search Input */
+#dashboard-container.sd-theme .pqb-search-input {
+  border: 1px solid var(--sd-border-strong) !important;
+  border-radius: 12px !important;
+  color: var(--sd-ink) !important;
+  font-size: 0.875rem !important;
+}
+
+#dashboard-container.sd-theme .pqb-search-input:focus {
+  border-color: var(--sd-primary) !important;
+  box-shadow: 0 0 0 3px rgba(79, 91, 213, 0.15) !important;
+}
+
+/* Question Result Cards with Subject Bookmark Edge & Thin Pink Margin Line */
+#dashboard-container.sd-theme .pqb-result-row {
+  border: 1px solid var(--sd-border) !important;
+  border-radius: 16px !important;
+  background: #FFFFFF !important;
+  padding: 12px 14px 12px 18px !important;
+  position: relative;
+  border-left-width: 4px !important;
+  background-image: linear-gradient(
+    to right,
+    transparent 10px,
+    var(--sd-margin-pink) 10px,
+    var(--sd-margin-pink) 11px,
+    transparent 11px
+  ) !important;
+}
+
+#dashboard-container.sd-theme .pqb-result-row[data-tag="ESI"] {
+  border-left-color: var(--sd-esi) !important;
+}
+#dashboard-container.sd-theme .pqb-result-row[data-tag="FM"] {
+  border-left-color: var(--sd-fm) !important;
+}
+#dashboard-container.sd-theme .pqb-result-row[data-tag="English"] {
+  border-left-color: var(--sd-english) !important;
+}
+#dashboard-container.sd-theme .pqb-result-row[data-tag="Essay"] {
+  border-left-color: var(--sd-essay) !important;
+}
+#dashboard-container.sd-theme .pqb-result-row[data-tag="General"] {
+  border-left-color: var(--sd-general) !important;
+}
+
+#dashboard-container.sd-theme .pqb-result-row[aria-selected="true"] {
+  background-color: var(--sd-highlighter-soft) !important;
+  border-color: var(--sd-primary) !important;
+}
+
+/* Readable Serif ONLY for Question Text and Selected Question */
+#dashboard-container.sd-theme .pqb-row-question,
+#dashboard-container.sd-theme .pqb-selected-text {
+  font-family: var(--sd-font-serif) !important;
+  color: var(--sd-ink) !important;
+  font-size: 0.92rem !important;
+  line-height: 1.55 !important;
+}
+
+/* Subject Tag Pills with consistent colors */
+#dashboard-container.sd-theme .pqb-row-tag[data-tag="ESI"],
+#dashboard-container.sd-theme .pqb-tag-pill[data-tag="ESI"] {
+  background: var(--sd-esi-bg) !important;
+  color: var(--sd-esi-text) !important;
+}
+#dashboard-container.sd-theme .pqb-row-tag[data-tag="FM"],
+#dashboard-container.sd-theme .pqb-tag-pill[data-tag="FM"] {
+  background: var(--sd-fm-bg) !important;
+  color: var(--sd-fm-text) !important;
+}
+#dashboard-container.sd-theme .pqb-row-tag[data-tag="English"],
+#dashboard-container.sd-theme .pqb-tag-pill[data-tag="English"] {
+  background: var(--sd-english-bg) !important;
+  color: var(--sd-english-text) !important;
+}
+#dashboard-container.sd-theme .pqb-row-tag[data-tag="Essay"],
+#dashboard-container.sd-theme .pqb-tag-pill[data-tag="Essay"] {
+  background: var(--sd-essay-bg) !important;
+  color: var(--sd-essay-text) !important;
+}
+#dashboard-container.sd-theme .pqb-row-tag[data-tag="General"],
+#dashboard-container.sd-theme .pqb-tag-pill[data-tag="General"] {
+  background: var(--sd-general-bg) !important;
+  color: var(--sd-general-text) !important;
+}
+
+/* Selected Question Card: Ruled-paper look with pink margin accent */
+#dashboard-container.sd-theme .pqb-selected-card {
+  background-color: #FFFDF7 !important;
+  border: 1.5px solid var(--sd-primary) !important;
+  border-radius: 16px !important;
+  padding: 14px 16px 14px 22px !important;
+  background-image: linear-gradient(
+    to right,
+    transparent 12px,
+    var(--sd-margin-pink) 12px,
+    var(--sd-margin-pink) 13px,
+    transparent 13px
+  ) !important;
+}
+
+/* Lined-paper Prompt Textarea with serif question font and margin line */
+#dashboard-container.sd-theme textarea.lined-paper {
+  font-family: var(--sd-font-serif) !important;
+  font-size: 0.9375rem !important;
+  color: var(--sd-ink) !important;
+  background-color: #FFFDF8 !important;
+  border: 1px solid var(--sd-border-strong) !important;
+  border-radius: 16px !important;
+  padding-left: 24px !important;
+  background-image:
+    linear-gradient(to right, transparent 14px, var(--sd-margin-pink) 14px, var(--sd-margin-pink) 15px, transparent 15px),
+    repeating-linear-gradient(to bottom, transparent, transparent 31px, #EFE9DA 31px, #EFE9DA 32px) !important;
+}
+
+/* ============================================================================
+   8. STEP 2 OPTION CARDS & SUMMARY CHIP ROW
+   ============================================================================ */
+#dashboard-container.sd-theme .sd-option-card {
+  min-height: 58px;
+  border-radius: 16px !important;
+  border: 1px solid var(--sd-border) !important;
+  transition: all 160ms ease !important;
+}
+
+#dashboard-container.sd-theme .sd-option-card.is-selected {
+  background: var(--sd-primary-soft) !important;
+  border-color: var(--sd-primary) !important;
+  box-shadow: 0 0 0 1px var(--sd-primary) !important;
+}
+
+.sd-theme .sd-summary-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--sd-paper);
+  border: 1px solid var(--sd-border);
+  border-radius: 14px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--sd-ink);
+}
+
+/* ============================================================================
+   9. STEP 3 STICKY NOTE & STICKY MOBILE LAUNCH BAR
+   ============================================================================ */
+#dashboard-container.sd-theme .sd-exam-sticky-note {
+  background: var(--sd-highlighter-soft) !important;
+  border: 1px solid #F3D95B !important;
+  border-radius: 16px !important;
+  color: var(--sd-ink) !important;
+}
+
+#dashboard-container.sd-theme .sd-launch-btn {
+  background: var(--sd-primary) !important;
+  color: #FFFFFF !important;
+  border-radius: 14px !important;
+  min-height: 48px;
+  box-shadow: 0 4px 12px rgba(79, 91, 213, 0.28) !important;
+}
+
+#dashboard-container.sd-theme .sd-launch-btn:hover {
+  background: var(--sd-primary-hover) !important;
+}
+
+@media (max-width: 767px) {
+  #dashboard-container.sd-theme .sd-mobile-sticky-launch {
+    position: sticky;
+    bottom: 68px;
+    z-index: 25;
+    background: rgba(251, 248, 241, 0.96);
+    backdrop-filter: blur(8px);
+    padding: 10px 12px;
+    margin: 0 -8px;
+    border-radius: 16px;
+    border: 1px solid var(--sd-border);
+    box-shadow: 0 -4px 16px rgba(38, 50, 75, 0.08);
+  }
+}
+
+/* ============================================================================
+   10. STUDY PLANNER RIGHT COLUMN CARDS
+   ============================================================================ */
+.sd-theme .sd-planner-card {
+  background: var(--sd-card);
+  border: 1px solid var(--sd-border);
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: 0 2px 10px rgba(38, 50, 75, 0.04);
+}
+
+/* Accessibility & Reduced Motion */
+#dashboard-container.sd-theme button:focus-visible,
+#dashboard-container.sd-theme select:focus-visible,
+#dashboard-container.sd-theme input:focus-visible,
+#dashboard-container.sd-theme textarea:focus-visible {
+  outline: 2px solid var(--sd-primary) !important;
+  outline-offset: 2px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #dashboard-container.sd-theme *,
+  #dashboard-container.sd-theme *::before,
+  #dashboard-container.sd-theme *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

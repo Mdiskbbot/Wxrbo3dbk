@@ -42,7 +42,8 @@ import {
   LogOut,
   Heart,
   Star,
-  Layers
+  Layers,
+  Edit3
 } from 'lucide-react';
 import { Attempt, Announcement, User as UserType, PresetQuestion, PrecisPassage, ActivityStatusResponse, AppealQuestion, UnblockAppeal } from '../types';
 import { generateAttemptPDF } from '../utils/pdfGenerator';
@@ -63,6 +64,8 @@ import StudentTestSeries from './test-series/StudentTestSeries';
 import AiEvaluationUserTab from './AiEvaluationUserTab';
 import PresetQuestionBankFilter from './PresetQuestionBankFilter';
 import PeerGroupPopup from './PeerGroupPopup';
+import StudyDeskPlannerPanel, { StudyDeskStepper, StudyDeskOptionSummary } from './StudyDeskPlanner';
+import '../styles/studyDesk.css';
 import { 
   getRankInfo, 
   getStoredRankTiers,
@@ -72,6 +75,8 @@ import {
   getInkyQuote, 
   QuestItem 
 } from '../utils/journeyProgress';
+
+export const USE_STUDY_DESK_UI = true;
 
 interface DashboardViewProps {
   currentUser: UserType;
@@ -101,6 +106,7 @@ interface DashboardViewProps {
   onDiscardDraft: () => void;
   onLaunchMCQ?: (testData: any) => void;
   onLaunchDescriptive?: (context: any, prompt: string, marks: 10 | 15, tag: string) => void;
+  onGuestRenamed?: (user: UserType) => void;
 }
 
 const PRESET_QUESTIONS: PresetQuestion[] = [];
@@ -229,7 +235,8 @@ export default function DashboardView({
   onResumeDraft,
   onDiscardDraft,
   onLaunchMCQ,
-  onLaunchDescriptive
+  onLaunchDescriptive,
+  onGuestRenamed
 }: DashboardViewProps) {
   
   const [isAiEvalAllowed, setIsAiEvalAllowed] = useState(false);
@@ -686,7 +693,7 @@ export default function DashboardView({
   };
 
   return (
-    <div id="dashboard-container" className="bg-[#FFFDF8] min-h-screen flex flex-col font-sans text-[#3B3556] relative overflow-x-clip selection:bg-[#E6E0FF] selection:text-[#3B3556]">
+    <div id="dashboard-container" className={`${USE_STUDY_DESK_UI ? 'sd-theme ' : ''}bg-[#FFFDF8] min-h-screen flex flex-col font-sans text-[#3B3556] relative overflow-x-clip selection:bg-[#E6E0FF] selection:text-[#3B3556]`}>
       
       {/* Soft Decorative Corner Blobs */}
       <div 
@@ -705,13 +712,13 @@ export default function DashboardView({
       <header className="bg-white/80 backdrop-blur-md border-b border-[#F1EDF7] py-2.5 px-4 sm:px-6 sticky top-0 z-40 shadow-xs">
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
           {/* Brand Logo & Name */}
-          <div className="flex items-center gap-2.5">
+          <div className="sd-header-brand flex items-center gap-2.5">
             <BrandLogo variant="light" size="sm" />
             <div className="flex flex-col">
-              <span className="font-display font-bold text-sm sm:text-base text-[#3B3556] leading-tight">
+              <span className="sd-header-title font-display font-bold text-sm sm:text-base text-[#3B3556] leading-tight">
                 Descripto Pro
               </span>
-              <span className="hidden sm:inline text-[10px] text-[#7A7592] font-mono leading-none">
+              <span className="sd-header-subtitle hidden sm:inline text-[10px] text-[#7A7592] font-mono leading-none">
                 RBI Grade B Phase II Journey
               </span>
             </div>
@@ -721,7 +728,7 @@ export default function DashboardView({
           <div className="flex items-center gap-2 sm:gap-3">
             {/* Mint "Today's answer done ✓" Sticker Chip */}
             {activityStatus?.todayCounted ? (
-              <div className="bg-[#D8F3E6] text-[#227B52] border-2 border-white shadow-xs px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold flex items-center gap-1.5 sticker-badge rotate-1">
+              <div className="sd-today-done-chip bg-[#D8F3E6] text-[#227B52] border-2 border-white shadow-xs px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold flex items-center gap-1.5 sticker-badge rotate-1">
                 <span className="text-xs">✓</span>
                 <span>Today’s answer done</span>
               </div>
@@ -737,11 +744,11 @@ export default function DashboardView({
               <button
                 type="button"
                 onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                className="flex items-center gap-1.5 bg-[#E6E0FF] hover:bg-[#D9D1FC] text-[#3B3556] p-1 sm:px-2.5 sm:py-1 rounded-full transition-all border border-white shadow-xs cursor-pointer active:scale-95"
+                className="sd-avatar-btn flex items-center gap-1.5 bg-[#E6E0FF] hover:bg-[#D9D1FC] text-[#3B3556] p-1 sm:px-2.5 sm:py-1 rounded-full transition-all border border-white shadow-xs cursor-pointer active:scale-95"
                 aria-expanded={isUserMenuOpen}
                 aria-label="User account menu"
               >
-                <div className="w-7 h-7 rounded-full bg-[#6F7BF7] text-white font-display font-bold text-xs flex items-center justify-center sticker-badge">
+                <div className="sd-avatar-circle w-7 h-7 rounded-full bg-[#6F7BF7] text-white font-display font-bold text-xs flex items-center justify-center sticker-badge">
                   {currentUser.name ? currentUser.name[0].toUpperCase() : 'U'}
                 </div>
                 <span className="hidden sm:inline text-xs font-bold max-w-[100px] truncate text-left">
@@ -855,8 +862,8 @@ export default function DashboardView({
       )}
 
       {/* DESKTOP TAB NAVIGATION (Clean single-row strip above main content) */}
-      <div className="hidden md:block max-w-6xl w-full mx-auto px-6 pt-5 z-10">
-        <nav className="bg-white/80 backdrop-blur-sm p-1.5 rounded-2xl border border-[#E6E0FF] shadow-xs flex items-center justify-between gap-1 overflow-x-auto no-scrollbar">
+      <div className="sd-tabs-outer hidden md:block max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 z-10">
+        <nav className="sd-tabs-nav bg-white/80 backdrop-blur-sm p-1.5 rounded-2xl border border-[#E6E0FF] shadow-xs flex items-center justify-between gap-1 overflow-x-auto no-scrollbar">
           <button
             onClick={() => handleTabChange('practice')}
             className={`flex items-center gap-2 px-3.5 lg:px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
@@ -983,35 +990,37 @@ export default function DashboardView({
           <div className="space-y-6">
             
             {/* 4. TODAY CARD (Warm handwritten greeting + Inky + Streak + Ring) */}
-            <div className="bg-white rounded-3xl p-5 sm:p-7 clay-card border border-[#E6E0FF]/60 relative overflow-hidden">
-              <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+            <div className="sd-today-card bg-white rounded-3xl p-5 sm:p-7 clay-card border border-[#E6E0FF]/60 relative overflow-hidden">
+              <div className="sd-today-layout flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
                 
                 {/* Left side: Greeting + Inky with Speech Bubble */}
                 <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-5 min-w-0 flex-1">
-                  <InkyMascot
-                    mood={weekData.isTodayDone ? 'cheering' : activeDraft ? 'pencil' : 'happy'}
-                    size="lg"
-                    bubbleText={inkySpeechQuote}
-                    className="shrink-0 -mt-1"
-                  />
+                  <div className="sd-today-inky-wrap shrink-0">
+                    <InkyMascot
+                      mood={weekData.isTodayDone ? 'cheering' : activeDraft ? 'pencil' : 'happy'}
+                      size="lg"
+                      bubbleText={inkySpeechQuote}
+                      className="shrink-0 -mt-1"
+                    />
+                  </div>
                   <div className="min-w-0 flex-1">
                     <span 
-                      className="text-lg sm:text-xl text-[#FF8E72] font-bold block"
+                      className="sd-greeting-hand text-lg sm:text-xl text-[#FF8E72] font-bold block"
                       style={{ fontFamily: 'var(--font-caveat), Caveat, cursive, sans-serif' }}
                     >
                       {getGreeting()}, {currentUser.name.split(' ')[0]} ✨
                     </span>
-                    <h2 className="text-xl sm:text-2xl font-bold font-display text-[#3B3556] mt-0.5 leading-snug">
+                    <h2 className="sd-today-heading text-xl sm:text-2xl font-bold font-display text-[#3B3556] mt-0.5 leading-snug">
                       {weekData.isTodayDone
                         ? "Today's Writing Goal Completed!"
                         : "Ready to write your answer today?"}
                     </h2>
-                    <p className="text-xs sm:text-sm text-[#7A7592] mt-1 max-w-md leading-relaxed">
+                    <p className="sd-today-subtext text-xs sm:text-sm text-[#7A7592] mt-1 max-w-md leading-relaxed">
                       Every single answer hones your real exam instincts. Stay calm and type naturally.
                     </p>
 
                     {/* Quick Action Links */}
-                    <div className="flex flex-wrap items-center gap-3 mt-4">
+                    <div className="sd-today-actions flex flex-wrap items-center gap-3 mt-4">
                       {activeDraft ? (
                         <button
                           type="button"
@@ -1047,10 +1056,10 @@ export default function DashboardView({
                 </div>
 
                 {/* Right side: Progress Ring & Streak Bubbles */}
-                <div className="flex items-center gap-4 sm:gap-6 self-stretch lg:self-auto justify-around lg:justify-end border-t lg:border-t-0 lg:border-l border-[#F1EDF7] pt-4 lg:pt-0 lg:pl-6 shrink-0">
+                <div className="sd-today-stats-row flex items-center gap-4 sm:gap-6 self-stretch lg:self-auto justify-around lg:justify-end border-t lg:border-t-0 lg:border-l border-[#F1EDF7] pt-4 lg:pt-0 lg:pl-6 shrink-0">
                   {/* Today Ring */}
                   <div className="flex flex-col items-center text-center">
-                    <div className={`w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full flex flex-col items-center justify-center sticker-badge transition-all ${
+                    <div className={`sd-stat-bubble ${weekData.isTodayDone ? 'sd-stat-done ' : ''}w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full flex flex-col items-center justify-center sticker-badge transition-all ${
                       weekData.isTodayDone
                         ? 'bg-[#D8F3E6] text-[#227B52]'
                         : 'bg-[#DCEBFF] text-[#6F7BF7]'
@@ -1076,7 +1085,7 @@ export default function DashboardView({
 
                   {/* Streak Bubble */}
                   <div className="flex flex-col items-center text-center">
-                    <div className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full bg-[#FFE3D3] text-[#3B3556] flex flex-col items-center justify-center sticker-badge -rotate-2">
+                    <div className="sd-stat-bubble w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full bg-[#FFE3D3] text-[#3B3556] flex flex-col items-center justify-center sticker-badge -rotate-2">
                       <span className="text-base sm:text-lg">🔥</span>
                       <span className="text-xs sm:text-sm font-bold font-mono">{currentStreak}d</span>
                     </div>
@@ -1085,7 +1094,7 @@ export default function DashboardView({
 
                   {/* Total Scripts Bubble */}
                   <div className="flex flex-col items-center text-center">
-                    <div className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full bg-[#E6E0FF] text-[#3B3556] flex flex-col items-center justify-center sticker-badge rotate-2">
+                    <div className="sd-stat-bubble w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full bg-[#E6E0FF] text-[#3B3556] flex flex-col items-center justify-center sticker-badge rotate-2">
                       <span className="text-base sm:text-lg">📚</span>
                       <span className="text-xs sm:text-sm font-bold font-mono">{totalWritten}</span>
                     </div>
@@ -1097,23 +1106,27 @@ export default function DashboardView({
               </div>
             </div>
 
-            {/* 5. THIS WEEK JOURNEY PATH */}
-            <JourneyPath weekData={weekData} />
+            {/* 5. THIS WEEK JOURNEY PATH (Hidden in Study Desk mode where compact Week Trail sits in right planner column) */}
+            <div className="sd-hide-when-active">
+              <JourneyPath weekData={weekData} />
+            </div>
 
-            {/* 6. DAILY QUESTS */}
-            <QuestsCard 
-              quests={dailyQuests} 
-              onTriggerQuest={handleTriggerQuest} 
-            />
+            {/* 6. DAILY QUESTS (Hidden in Study Desk mode where Today's Plan checklist sits in right planner column) */}
+            <div className="sd-hide-when-active">
+              <QuestsCard 
+                quests={dailyQuests} 
+                onTriggerQuest={handleTriggerQuest} 
+              />
+            </div>
 
-            {/* TWO-COLUMN SECTION (Practice Form on Left, Rank & Corner on Right) */}
+            {/* TWO-COLUMN SECTION (Practice Form on Left, Study Planner & Rank & Corner on Right) */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 pt-2 items-start">
               
               {/* LEFT: 8. PRACTICE CARD */}
-              <div className="lg:col-span-2 min-w-0 space-y-6" id="practice-card">
+              <div className="lg:col-span-2 min-w-0 space-y-5" id="practice-card">
                 
                 {/* Segmented Mode Switch: Standard Descriptive vs Précis */}
-                <div className="bg-white p-1.5 rounded-3xl border border-[#E6E0FF] clay-card-sm flex gap-1.5">
+                <div className="sd-mode-segmented bg-white p-1.5 rounded-3xl border border-[#E6E0FF] clay-card-sm flex gap-1.5">
                   <button
                     type="button"
                     onClick={() => setPracticeSubTab('standard')}
@@ -1146,7 +1159,7 @@ export default function DashboardView({
 
                 {/* Sub-view: Précis vs Standard */}
                 {practiceSubTab === 'precis' ? (
-                  <div className="bg-white rounded-3xl p-5 sm:p-7 clay-card border border-[#E6E0FF]/60 space-y-4">
+                  <div className="sd-notebook-card bg-white rounded-3xl p-5 sm:p-7 clay-card border border-[#E6E0FF]/60 space-y-4">
                     <PrecisSetupPanel
                       passages={precisPassages}
                       userAttempts={attempts}
@@ -1161,7 +1174,7 @@ export default function DashboardView({
                   </div>
                 ) : (
                   /* Standard Descriptive 3-Step Card */
-                  <div className="bg-white rounded-3xl p-5 sm:p-7 clay-card border border-[#E6E0FF]/60 space-y-6">
+                  <div className="sd-notebook-card bg-white rounded-3xl p-5 sm:p-7 clay-card border border-[#E6E0FF]/60 space-y-6">
                     
                     {/* Header */}
                     <div className="flex items-center justify-between border-b border-[#F1EDF7] pb-4">
@@ -1177,6 +1190,12 @@ export default function DashboardView({
                         Step-by-Step
                       </span>
                     </div>
+
+                    {/* Study Desk 3-Step Visual Progress Bar */}
+                    <StudyDeskStepper
+                      hasQuestion={customQuestion.trim().length > 0}
+                      hasOptions={Boolean(marks && customTag)}
+                    />
 
                     <form onSubmit={handleStartSessionSubmit} className="space-y-6">
                       
@@ -1213,6 +1232,7 @@ export default function DashboardView({
                             presetQuestions={presetQuestions}
                             selectedPresetId={selectedPresetId}
                             onSelectPreset={handlePresetSelect}
+                            userAttempts={countedUserAttempts}
                           >
                           <select
                             value={selectedPresetId}
@@ -1414,6 +1434,14 @@ export default function DashboardView({
                             <option value="Current Affairs">Current Affairs Integration</option>
                           </select>
                         </div>
+
+                        {/* Study Desk Live Selection Summary Row */}
+                        <StudyDeskOptionSummary
+                          marks={marks}
+                          isFreeStyle={isFreeStyle}
+                          isFreeWords={isFreeWords}
+                          customTag={customTag}
+                        />
                       </div>
 
                       {/* STEP 3: BEGIN (Sticky Note Advice + Primary Button) */}
@@ -1428,18 +1456,20 @@ export default function DashboardView({
                         </div>
 
                         {/* Soft Butter-Yellow Sticky Note with folded corner feel */}
-                        <div className="bg-[#FFF1B8]/80 border border-[#FFD269]/50 rounded-2xl p-4 text-xs text-[#3B3556] relative leading-relaxed shadow-2xs">
+                        <div className="sd-exam-sticky-note bg-[#FFF1B8]/80 border border-[#FFD269]/50 rounded-2xl p-4 text-xs text-[#3B3556] relative leading-relaxed shadow-2xs">
                           <span className="font-bold">Exam Mode Note:</span> Clicking "Initialize Examination Terminal" starts the countdown timer and immerses you in the full-screen terminal. Your keystrokes and answers are autosaved continually every 5 seconds.
                         </div>
 
-                        {/* Submit Button */}
-                        <button
-                          type="submit"
-                          className="w-full bg-[#6F7BF7] hover:bg-[#5E6CE6] text-white font-bold font-display py-3.5 px-6 rounded-2xl clay-button text-sm sm:text-base flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95 shadow-md"
-                        >
-                          <Play className="w-4 h-4 fill-current" />
-                          <span>Initialize Examination Terminal</span>
-                        </button>
+                        {/* Submit Button (Sticky Action Bar on Mobile in Study Desk UI) */}
+                        <div className="sd-mobile-sticky-launch">
+                          <button
+                            type="submit"
+                            className="sd-launch-btn w-full bg-[#6F7BF7] hover:bg-[#5E6CE6] text-white font-bold font-display py-3.5 px-6 rounded-2xl clay-button text-sm sm:text-base flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95 shadow-md"
+                          >
+                            <Play className="w-4 h-4 fill-current" />
+                            <span>Initialize Examination Terminal</span>
+                          </button>
+                        </div>
                       </div>
 
                     </form>
@@ -1447,9 +1477,17 @@ export default function DashboardView({
                 )}
               </div>
 
-              {/* RIGHT: 7. RANKS & 9. MY CORNER PROFILE & 10. PINBOARD */}
+              {/* RIGHT: STUDY PLANNER & 7. RANKS & 9. MY CORNER PROFILE & 10. PINBOARD */}
               <div className="min-w-0 space-y-6">
                 
+                {/* Study Desk Planner (Today's plan, Week trail, Subject shelf) */}
+                <StudyDeskPlannerPanel
+                  quests={dailyQuests}
+                  onTriggerQuest={handleTriggerQuest}
+                  weekData={weekData}
+                  userAttempts={countedUserAttempts}
+                />
+
                 {/* 7. RANKS PROGRESSION CARD */}
                 <RankCard rankInfo={rankInfo} countedCount={totalWritten} />
 
@@ -1499,7 +1537,7 @@ export default function DashboardView({
 
                     {isMoreStatsExpanded && (
                       <div className="mt-2.5 pt-2 border-t border-[#F1EDF7] space-y-2 text-xs text-[#7A7592] animate-in fade-in duration-150">
-                        <div className="flex justify-between">
+                        <div className="flex justify-between sd-hide-when-active">
                           <span>Average Speed:</span>
                           <span className="font-bold text-[#3B3556]">
                             {totalWritten > 0 

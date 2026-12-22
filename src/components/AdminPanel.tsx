@@ -48,7 +48,8 @@ import {
   Filter,
   Layers,
   Award,
-  Upload
+  Upload,
+  Globe
 } from 'lucide-react';
 import BulkQuestionImportModal from './BulkQuestionImportModal';
 import { User, Attempt, Announcement, RoadmapItem, Role, PresetQuestion, UnlockCode, PrecisPassage, UserActivity, IntegrityFlag, UnblockAppeal, AppealQuestion } from '../types';
@@ -1264,6 +1265,11 @@ export default function AdminPanel({
                                   }`}>
                                     {u.role}
                                   </span>
+                                  {u.isGuest && (
+                                    <span className="text-[10px] font-mono font-semibold uppercase px-2 py-0.5 border rounded-md bg-indigo-50 text-indigo-700 border-indigo-200">
+                                      Guest
+                                    </span>
+                                  )}
 
                                   {/* Status Pill */}
                                   {isPending ? (

@@ -8,6 +8,14 @@ import { Attempt } from '../types';
 import { getPrecisPassages } from './storage';
 import { INITIAL_PRESET_PASSAGES } from '../config/precisConfig';
 import { countWords } from './wordCounter';
+import {
+  HIGHLIGHT_MISSPELLINGS,
+  loadPdfSpellChecker,
+  createPdfSpellContext,
+  resetSpellContextParagraph,
+  drawMisspellUnderlines,
+  PdfSpellChecker
+} from './pdfSpellMarks';
 
 /**
  * Normalizes special unicode characters (smart quotes, dashes, ellipsis, rupee sign)
@@ -110,6 +118,23 @@ function wrapTextPreservingExactSpaces(
  * - For Précis attempts: Includes the source passage and Candidate's Précis section
  */
 export function generateAttemptPDF(attempt: Attempt, _style?: string): void {
+  if (!HIGHLIGHT_MISSPELLINGS) {
+    renderAndSaveAttemptPDF(attempt, null);
+    return;
+  }
+
+  void (async () => {
+    let checker: PdfSpellChecker | null = null;
+    try {
+      checker = await loadPdfSpellChecker();
+    } catch {
+      checker = null;
+    }
+    renderAndSaveAttemptPDF(attempt, checker);
+  })();
+}
+
+function renderAndSaveAttemptPDF(attempt: Attempt, spellChecker: PdfSpellChecker | null): void {
   // A4 dimensions in pt: 595.28 x 841.89
   const doc = new jsPDF({
     orientation: 'portrait',
@@ -344,9 +369,11 @@ export function generateAttemptPDF(attempt: Attempt, _style?: string): void {
 
       const cleanAnswer = cleanPdfText(attempt.answer || '');
       const rawAnswerParas = cleanAnswer.split(/\r?\n/);
+      const precisSpellCtx = createPdfSpellContext(spellChecker);
 
       for (let i = 0; i < rawAnswerParas.length; i++) {
         const para = rawAnswerParas[i];
+        resetSpellContextParagraph(precisSpellCtx);
 
         if (para === '') {
           if (currentY + lineHeight > pageHeight - margin) {
@@ -364,12 +391,14 @@ export function generateAttemptPDF(attempt: Attempt, _style?: string): void {
           (str) => doc.getTextWidth(str)
         );
 
-        for (const line of wrappedLines) {
+        for (let lineIdx = 0; lineIdx < wrappedLines.length; lineIdx++) {
+          const line = wrappedLines[lineIdx];
           if (currentY + lineHeight > pageHeight - margin) {
             doc.addPage();
             currentY = margin + 10;
           }
           doc.text(line, margin, currentY);
+          drawMisspellUnderlines(doc, line, margin, currentY, precisSpellCtx, wrappedLines[lineIdx + 1]);
           currentY += lineHeight;
         }
       }
@@ -418,9 +447,11 @@ export function generateAttemptPDF(attempt: Attempt, _style?: string): void {
   doc.setTextColor(0, 0, 0);
 
   const rawParagraphs = (attempt.answer || '').split(/\r?\n/);
+  const answerSpellCtx = createPdfSpellContext(spellChecker);
 
   for (let i = 0; i < rawParagraphs.length; i++) {
     const para = rawParagraphs[i];
+    resetSpellContextParagraph(answerSpellCtx);
 
     if (para === '') {
       // Empty line / paragraph gap
@@ -439,12 +470,14 @@ export function generateAttemptPDF(attempt: Attempt, _style?: string): void {
       (str) => doc.getTextWidth(str)
     );
 
-    for (const line of wrappedLines) {
+    for (let lineIdx = 0; lineIdx < wrappedLines.length; lineIdx++) {
+      const line = wrappedLines[lineIdx];
       if (currentY + lineHeight > pageHeight - margin) {
         doc.addPage();
         currentY = margin + 10;
       }
       doc.text(line, margin, currentY);
+      drawMisspellUnderlines(doc, line, margin, currentY, answerSpellCtx, wrappedLines[lineIdx + 1]);
       currentY += lineHeight;
     }
   }

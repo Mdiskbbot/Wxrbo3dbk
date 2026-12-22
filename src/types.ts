@@ -22,6 +22,12 @@ export interface User {
   lastEvaluationAt?: string; // ISO string of last AI evaluation time
   approvedAt?: string;
   approvedBy?: string;
+  isGuest?: boolean;
+  displayName?: string;
+  guestTag?: string;
+  lastActiveAt?: string;
+  lastRenamedAt?: string;
+  previousNames?: string[];
 }
 
 export interface UnlockCode {

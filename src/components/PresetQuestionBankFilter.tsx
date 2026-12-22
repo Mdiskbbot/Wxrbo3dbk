@@ -5,12 +5,13 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Search, X, Check, ChevronDown, ChevronUp, Sparkles, RotateCcw } from 'lucide-react';
-import { PresetQuestion } from '../types';
+import { PresetQuestion, Attempt } from '../types';
 
 export interface PresetQuestionBankFilterProps {
   presetQuestions: PresetQuestion[];
   selectedPresetId: string;
   onSelectPreset: (e: React.ChangeEvent<HTMLSelectElement>) => void;
+  userAttempts?: Attempt[];
   children?: React.ReactNode;
 }
 
@@ -78,6 +79,7 @@ export default function PresetQuestionBankFilter({
   presetQuestions,
   selectedPresetId,
   onSelectPreset,
+  userAttempts,
   children
 }: PresetQuestionBankFilterProps) {
   const [activeTag, setActiveTag] = useState<string>('all');
@@ -188,6 +190,17 @@ export default function PresetQuestionBankFilter({
     return enrichedQuestions.find(e => e.item.id === selectedPresetId) || null;
   }, [enrichedQuestions, selectedPresetId]);
 
+  // Read-only set of normalized question texts already practiced by the candidate in memory
+  const practicedSet = useMemo(() => {
+    const set = new Set<string>();
+    (userAttempts || []).forEach(a => {
+      if (a && a.question) {
+        set.add(a.question.trim().toLowerCase());
+      }
+    });
+    return set;
+  }, [userAttempts]);
+
   // Trigger existing dropdown's exact handler
   const triggerSelectQuestion = useCallback(
     (id: string) => {
@@ -247,6 +260,7 @@ export default function PresetQuestionBankFilter({
                   Selected Question
                 </span>
                 <span
+                  data-tag={selectedEntry.displayTag}
                   className={`pqb-tag-pill text-[10px] font-display font-bold uppercase tracking-wider px-2 py-0.5 rounded-lg ${getTagBadgeClasses(
                     selectedEntry.displayTag
                   )}`}
@@ -255,6 +269,7 @@ export default function PresetQuestionBankFilter({
                 </span>
                 <span className="pqb-marks-pill text-[10px] font-mono font-bold bg-white border border-[#E6E0FF] text-[#3B3556] px-2 py-0.5 rounded-lg">
                   {selectedEntry.item.marks} Marks
+                  <span className="sd-only-inline"> · {selectedEntry.item.marks === 10 ? '400 words' : '600 words'}</span>
                 </span>
               </div>
               <p className="pqb-selected-text text-xs sm:text-sm font-medium text-[#3B3556] leading-relaxed break-words">
@@ -298,6 +313,7 @@ export default function PresetQuestionBankFilter({
                   key={chip.key}
                   type="button"
                   role="tab"
+                  data-tag={chip.key}
                   aria-selected={isSelected}
                   onClick={() => setActiveTag(chip.key)}
                   className={`pqb-tag-chip shrink-0 whitespace-nowrap min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-display font-bold transition-all flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F7BF7] ${
@@ -385,11 +401,13 @@ export default function PresetQuestionBankFilter({
                 const isSelected = selectedPresetId === item.id;
                 const isExpanded = Boolean(expandedRowIds[item.id]) || isSelected;
                 const isLongText = item.question.length > 125;
+                const isPracticed = practicedSet.has((item.question || '').trim().toLowerCase());
 
                 return (
                   <div
                     key={item.id}
                     role="option"
+                    data-tag={displayTag}
                     aria-selected={isSelected}
                     tabIndex={0}
                     onClick={() => triggerSelectQuestion(item.id)}
@@ -424,13 +442,29 @@ export default function PresetQuestionBankFilter({
                             onClick={e => toggleExpandRow(item.id, e)}
                             className="pqb-expand-btn inline-flex items-center gap-0.5 text-[11px] font-bold text-[#6F7BF7] hover:underline py-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F7BF7] rounded"
                           >
-                            <span>{isExpanded ? 'Show less' : 'Tap to expand'}</span>
+                            {isExpanded ? (
+                              <span>Show less</span>
+                            ) : (
+                              <>
+                                <span className="sd-hide-when-active">Tap to expand</span>
+                                <span className="sd-only-inline">Read full question</span>
+                              </>
+                            )}
                           </button>
                         )}
                       </div>
 
-                      <div className="pqb-row-pills flex items-center gap-1.5 shrink-0 pt-0.5">
+                      <div className="pqb-row-pills flex items-center gap-1.5 shrink-0 pt-0.5 flex-wrap justify-end">
+                        {isPracticed && (
+                          <span
+                            title="You have already practiced this question"
+                            className="sd-only-inline text-[10px] font-bold bg-[#E6F6EF] text-[#166544] border border-[#22A06B]/30 px-2 py-0.5 rounded-lg"
+                          >
+                            ✓ Practiced
+                          </span>
+                        )}
                         <span
+                          data-tag={displayTag}
                           className={`pqb-row-tag text-[10px] font-display font-bold uppercase tracking-wider px-2 py-0.5 rounded-lg ${getTagBadgeClasses(
                             displayTag
                           )}`}
@@ -438,7 +472,7 @@ export default function PresetQuestionBankFilter({
                           {displayTag}
                         </span>
                         <span className="pqb-row-marks text-[10px] font-mono font-bold bg-[#F7F5FC] border border-[#E6E0FF] text-[#3B3556] px-2 py-0.5 rounded-lg">
-                          {item.marks}
+                          {item.marks}<span className="sd-only-inline"> marks</span>
                         </span>
                         {isSelected && (
                           <span

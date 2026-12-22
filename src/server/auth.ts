@@ -301,9 +301,17 @@ export function safeUserProjection(user: any, isCallerAdmin = false) {
     totalAttempts: user.totalAttempts || 0,
     extraEvaluationCredits: user.extraEvaluationCredits || 0,
     lastEvaluationAt: user.lastEvaluationAt || null,
+    ...(user.isGuest ? {
+      isGuest: true,
+      displayName: user.displayName || user.name || '',
+      guestTag: user.guestTag || '',
+      lastActiveAt: user.lastActiveAt || undefined,
+      lastRenamedAt: user.lastRenamedAt || undefined
+    } : {}),
     ...(isCallerAdmin ? {
       email: user.email || '',
-      streak: user.streak || 0
+      streak: user.streak || 0,
+      ...(Array.isArray(user.previousNames) ? { previousNames: user.previousNames } : {})
     } : {})
   };
 }

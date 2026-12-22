@@ -156,9 +156,19 @@ export default function App() {
   });
 
   // Helper to change and persist view
-  const navigateView = (view: 'home' | 'login' | 'dashboard' | 'instructions' | 'exam' | 'admin', authUser?: User | null) => {
+  const navigateView = (view: 'home' | 'login' | 'dashboard' | 'instructions' | 'exam' | 'admin' | 'admin-login', authUser?: User | null) => {
+    if (view === 'admin-login') {
+      setCurrentView('login');
+      try {
+        localStorage.setItem('rbi_gradeb_current_view', 'login');
+      } catch {}
+      return;
+    }
+
     const activeUser = authUser !== undefined ? authUser : (currentUser || getSessionUser());
-    const targetView = (!activeUser && (view === 'dashboard' || view === 'admin' || view === 'instructions' || view === 'exam'))
+    const isProtected = view === 'dashboard' || view === 'admin' || view === 'instructions' || view === 'exam';
+
+    const targetView = (!activeUser && isProtected)
       ? 'login'
       : view;
     setCurrentView(targetView);
@@ -586,6 +596,7 @@ export default function App() {
           roadmap={roadmap}
           updates={updates}
           isLoggedIn={currentUser !== null}
+          accessMode="login"
         />
       )}
 
@@ -633,6 +644,13 @@ export default function App() {
               testContext: context
             });
             navigateView('instructions');
+          }}
+          onGuestRenamed={(updatedUser) => {
+            setCurrentUser(updatedUser);
+            setSessionUser(updatedUser);
+            setUsers((prev) =>
+              prev.map((u) => (u.id === updatedUser.id ? { ...u, ...updatedUser } : u))
+            );
           }}
         />
       )}
